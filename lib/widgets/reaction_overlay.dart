@@ -7,9 +7,10 @@ import '../models/online_match.dart';
 import '../models/reaction.dart';
 
 /// Shows each new [OnlineMatch.reaction] over [child] once, for [showFor]:
-/// large with the sender's name when it came from the opponent, small at
-/// the top when it is [uid]'s own. The reaction already on the match when
-/// this widget first builds is treated as seen, so nothing old replays.
+/// centred with the sender's name when it came from the opponent, at the top
+/// when it is [uid]'s own; both at the same size. The reaction already on the
+/// match when this widget first builds is treated as seen, so nothing old
+/// replays.
 class ReactionOverlay extends StatefulWidget {
   const ReactionOverlay({
     super.key,
@@ -83,6 +84,9 @@ class _ReactionOverlayState extends State<ReactionOverlay> {
   }
 }
 
+/// One size for every reaction, sent or received.
+const double _emojiSize = 40;
+
 class _Popup extends StatelessWidget {
   const _Popup({
     super.key,
@@ -122,7 +126,7 @@ class _Popup extends StatelessWidget {
                   child: ExcludeSemantics(
                     child: Text(
                       reaction.emoji,
-                      style: const TextStyle(fontSize: 40),
+                      style: const TextStyle(fontSize: _emojiSize),
                     ),
                   ),
                 ),
@@ -139,7 +143,7 @@ class _Popup extends StatelessWidget {
                     children: [
                       Text(
                         reaction.emoji,
-                        style: const TextStyle(fontSize: 96),
+                        style: const TextStyle(fontSize: _emojiSize),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(

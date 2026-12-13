@@ -57,25 +57,39 @@ class _ReactionButtonState extends State<ReactionButton> {
     }
   }
 
+  /// Width of one emoji button, and the room the menu needs around a row.
+  static const double _slot = 48;
+  static const double _margin = 40;
+
+  Widget _emoji(String emoji) => IconButton(
+    key: ValueKey('reaction_$emoji'),
+    tooltip: 'Send $emoji',
+    onPressed: () => _send(emoji),
+    icon: Text(emoji, style: const TextStyle(fontSize: 26)),
+  );
+
   @override
   Widget build(BuildContext context) {
+    // One row of 8 where it fits; two rows of 4 on a narrow phone.
+    final emojis = Reaction.emojis;
+    final perRow =
+        MediaQuery.sizeOf(context).width >= emojis.length * _slot + _margin
+        ? emojis.length
+        : (emojis.length / 2).ceil();
     return MenuAnchor(
       controller: _menu,
       menuChildren: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final emoji in Reaction.emojis)
-                IconButton(
-                  key: ValueKey('reaction_$emoji'),
-                  tooltip: 'Send $emoji',
-                  onPressed: () => _send(emoji),
-                  icon: Text(emoji, style: const TextStyle(fontSize: 26)),
-                ),
-            ],
-          ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < emojis.length; i += perRow)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final e in emojis.skip(i).take(perRow)) _emoji(e),
+                ],
+              ),
+          ],
         ),
       ],
       builder: (context, controller, _) => IconButton(

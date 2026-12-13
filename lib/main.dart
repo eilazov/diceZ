@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app_config.dart';
+import 'app_theme.dart';
 import 'firebase_options.dart';
 import 'services/auth_service.dart';
 import 'services/firestore_cloud_store.dart';
@@ -38,7 +39,6 @@ class DiceZeeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Colors.indigo;
     return MaterialApp(
       title: 'Dice Zee',
       debugShowCheckedModeBanner: false,
@@ -52,17 +52,8 @@ class DiceZeeApp extends StatelessWidget {
           child: child!,
         );
       },
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: seed),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
       home: const MainMenuScreen(),
     );
   }

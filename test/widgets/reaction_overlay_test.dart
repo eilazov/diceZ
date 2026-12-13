@@ -59,6 +59,29 @@ void main() {
     await tester.pump(ReactionOverlay.showFor);
   });
 
+  testWidgets("the opponent's emoji is the same size as the sender's", (
+    tester,
+  ) async {
+    double sizeOf(String emoji) =>
+        tester.widget<Text>(find.text(emoji)).style!.fontSize!;
+
+    await show(tester, match());
+    await show(tester, match(reaction: r1));
+    await tester.pump(const Duration(milliseconds: 100));
+    final theirSize = sizeOf('😂');
+    await tester.pump(ReactionOverlay.showFor);
+
+    await show(
+      tester,
+      match(
+        reaction: const Reaction(emoji: '👍', from: 'b', id: 'x'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(theirSize, sizeOf('👍'));
+    await tester.pump(ReactionOverlay.showFor);
+  });
+
   testWidgets('it is gone after 2 s', (tester) async {
     await show(tester, match());
     await show(tester, match(reaction: r1));

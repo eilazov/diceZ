@@ -70,6 +70,20 @@ void main() {
     }
   });
 
+  testWidgets('the picker fits on a small phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester, InMemoryOnlineMatchStore());
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    for (final e in Reaction.emojis) {
+      expect(find.byKey(ValueKey('reaction_$e')).hitTestable(), findsOneWidget);
+    }
+  });
+
   testWidgets('the button cools down for 2 s after a send', (tester) async {
     await pump(tester, InMemoryOnlineMatchStore());
     expect(iconButton(tester).onPressed, isNotNull);
