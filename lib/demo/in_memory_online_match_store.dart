@@ -1,8 +1,11 @@
 import 'dart:async';
 
-import 'package:dice_zee/models/online_match.dart';
-import 'package:dice_zee/services/online_match_store.dart';
+import '../models/online_match.dart';
+import '../models/reaction.dart';
+import '../services/online_match_store.dart';
 
+/// An [OnlineMatchStore] held in memory: used by tests and the two-phone demo
+/// page, so neither needs Firebase.
 class InMemoryOnlineMatchStore implements OnlineMatchStore {
   final matches = <String, OnlineMatch>{};
   final _changes = StreamController<void>.broadcast();
@@ -57,6 +60,12 @@ class InMemoryOnlineMatchStore implements OnlineMatchStore {
   @override
   Future<void> setRematchMatch(String id, String newMatchId) async {
     matches[id] = matches[id]!.copyWith(rematchMatchId: newMatchId);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> setReaction(String id, Reaction reaction) async {
+    matches[id] = matches[id]!.copyWith(reaction: reaction);
     _changes.add(null);
   }
 

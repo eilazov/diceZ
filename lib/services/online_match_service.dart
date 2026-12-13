@@ -1,16 +1,48 @@
+import 'dart:math';
+
 import '../models/dice_game.dart';
 import '../models/friend_profile.dart';
 import '../models/game_mode.dart';
 import '../models/game_result.dart';
 import '../models/online_match.dart';
+import '../models/reaction.dart';
 import 'online_match_store.dart';
 
 /// Rules for two-player online matches: who may accept, decline, and save a
 /// turn. The active player's device rolls; there is no server-side referee.
 class OnlineMatchService {
-  OnlineMatchService(this._store);
+  OnlineMatchService(this._store, {Random? random})
+    : _random = random ?? Random();
 
   final OnlineMatchStore _store;
+  final Random _random;
+
+  static const _idChars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+  /// Sends one of [Reaction.emojis] from [uid] to the other player. Only the
+  /// latest reaction is kept; the game state is untouched.
+  Future<Reaction> sendReaction(
+    OnlineMatch match,
+    String uid,
+    String emoji,
+  ) async {
+    if (!Reaction.emojis.contains(emoji)) {
+      throw ArgumentError.value(emoji, 'emoji', 'not a reaction emoji');
+    }
+    if (match.seatOf(uid) == null ||
+        match.status == OnlineMatchStatus.pending) {
+      throw StateError('only a player in a started match can react');
+    }
+    final id = String.fromCharCodes(
+      List.generate(
+        12,
+        (_) => _idChars.codeUnitAt(_random.nextInt(_idChars.length)),
+      ),
+    );
+    final reaction = Reaction(emoji: emoji, from: uid, id: id);
+    await _store.setReaction(match.id, reaction);
+    return reaction;
+  }
 
   Stream<List<OnlineMatch>> watchFor(String uid) => _store.watchFor(uid);
   Stream<OnlineMatch?> watch(String id) => _store.watch(id);

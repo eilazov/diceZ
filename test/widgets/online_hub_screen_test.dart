@@ -10,7 +10,7 @@ import 'package:dice_zee/widgets/account_screen.dart';
 import 'package:dice_zee/widgets/online_hub_screen.dart';
 import 'package:dice_zee/widgets/online_matches_screen.dart';
 
-import '../support/in_memory_online_match_store.dart';
+import 'package:dice_zee/demo/in_memory_online_match_store.dart';
 
 class _Auth implements AuthService {
   _Auth({this.user});

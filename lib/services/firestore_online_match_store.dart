@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/online_match.dart';
+import '../models/reaction.dart';
 import 'online_match_store.dart';
 
 /// Firestore layout: liveMatches/{id}, one document per match (see
@@ -61,6 +62,10 @@ class FirestoreOnlineMatchStore implements OnlineMatchStore {
   @override
   Future<void> setRematchMatch(String id, String newMatchId) =>
       _matches.doc(id).update({'rematchMatchId': newMatchId});
+
+  @override
+  Future<void> setReaction(String id, Reaction reaction) =>
+      _matches.doc(id).update({'reaction': reaction.toJson()});
 
   @override
   Future<void> delete(String id) => _matches.doc(id).delete();

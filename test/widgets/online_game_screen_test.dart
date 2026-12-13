@@ -16,7 +16,7 @@ import 'package:dice_zee/widgets/dice_zee_celebration.dart';
 import 'package:dice_zee/widgets/online_game_screen.dart';
 
 import '../support/constant_random.dart';
-import '../support/in_memory_online_match_store.dart';
+import 'package:dice_zee/demo/in_memory_online_match_store.dart';
 
 const ada = FriendProfile(uid: 'a', name: 'Ada', code: 'AAAAAA');
 const bob = FriendProfile(uid: 'b', name: 'Bob', code: 'BBBBBB');

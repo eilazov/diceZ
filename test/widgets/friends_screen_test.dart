@@ -11,7 +11,7 @@ import 'package:dice_zee/models/game_mode.dart';
 import 'package:dice_zee/widgets/friends_screen.dart';
 
 import '../support/in_memory_friend_store.dart';
-import '../support/in_memory_online_match_store.dart';
+import 'package:dice_zee/demo/in_memory_online_match_store.dart';
 
 const ada = AccountUser(uid: 'a', displayName: 'Ada');
 
