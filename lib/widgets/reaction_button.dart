@@ -65,7 +65,14 @@ class _ReactionButtonState extends State<ReactionButton> {
     key: ValueKey('reaction_$emoji'),
     tooltip: 'Send $emoji',
     onPressed: () => _send(emoji),
-    icon: Text(emoji, style: const TextStyle(fontSize: 26)),
+    // Emoji glyph widths vary by font and text scale; fitting them into a
+    // fixed box keeps every button at the 48 px slot the layout counts on.
+    icon: SizedBox.square(
+      dimension: 28,
+      child: FittedBox(
+        child: Text(emoji, style: const TextStyle(fontSize: 26)),
+      ),
+    ),
   );
 
   @override

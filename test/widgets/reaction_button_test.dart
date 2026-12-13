@@ -84,6 +84,20 @@ void main() {
     }
   });
 
+  testWidgets('each emoji keeps a 48 px slot, even with large text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(tester, InMemoryOnlineMatchStore());
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    for (final e in Reaction.emojis) {
+      expect(tester.getSize(find.byKey(ValueKey('reaction_$e'))).width, 48);
+    }
+  });
+
   testWidgets('the button cools down for 2 s after a send', (tester) async {
     await pump(tester, InMemoryOnlineMatchStore());
     expect(iconButton(tester).onPressed, isNotNull);
