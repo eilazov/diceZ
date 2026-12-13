@@ -44,7 +44,9 @@ class InMemoryOnlineMatchStore implements OnlineMatchStore {
 
   @override
   Future<void> update(OnlineMatch match) async {
-    matches[match.id] = match;
+    // Like Firestore's update: the reaction is only written by setReaction.
+    final kept = matches[match.id]?.reaction;
+    matches[match.id] = kept == null ? match : match.copyWith(reaction: kept);
     _changes.add(null);
   }
 

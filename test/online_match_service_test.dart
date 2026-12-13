@@ -225,6 +225,22 @@ void main() {
       expect(() => service.sendReaction(m, 'a', '🎉'), throwsStateError);
     });
 
+    test(
+      'saving a turn from a stale match keeps the newest reaction',
+      () async {
+        final m = await active();
+        await service.sendReaction(m, 'b', '👍');
+        final stale = (await store.get(m.id))!; // still carries 👍
+        final newest = await service.sendReaction(stale, 'b', '🔥');
+
+        await service.saveTurn(stale, 'a', stale.game()..roll());
+
+        final saved = (await store.get(m.id))!;
+        expect(saved.reaction, newest);
+        expect(saved.game().rollsRemaining, 2);
+      },
+    );
+
     test('works on a finished match', () async {
       final finished = (await active()).copyWith(
         status: OnlineMatchStatus.finished,

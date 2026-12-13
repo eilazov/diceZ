@@ -30,22 +30,24 @@ class ReactionOverlay extends StatefulWidget {
 }
 
 class _ReactionOverlayState extends State<ReactionOverlay> {
-  String? _seenId;
+  /// Every id shown (or present at open). A turn saved from a stale copy of
+  /// the match can write an older reaction back; it must not show again.
+  final Set<String> _seen = {};
   Reaction? _showing;
   Timer? _hide;
 
   @override
   void initState() {
     super.initState();
-    _seenId = widget.match.reaction?.id;
+    if (widget.match.reaction case final r?) _seen.add(r.id);
   }
 
+  // State changes here need no setState: a build always follows.
   @override
   void didUpdateWidget(covariant ReactionOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
     final reaction = widget.match.reaction;
-    if (reaction == null || reaction.id == _seenId) return;
-    _seenId = reaction.id;
+    if (reaction == null || !_seen.add(reaction.id)) return;
     _showing = reaction;
     _hide?.cancel();
     _hide = Timer(ReactionOverlay.showFor, () {

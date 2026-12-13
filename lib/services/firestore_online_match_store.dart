@@ -49,9 +49,15 @@ class FirestoreOnlineMatchStore implements OnlineMatchStore {
         ],
       );
 
+  /// Replaces every match field except `reaction`, which only [setReaction]
+  /// writes: a turn saved from a stale copy must not undo a newer reaction.
   @override
-  Future<void> update(OnlineMatch match) =>
-      _matches.doc(match.id).set(match.toJson());
+  Future<void> update(OnlineMatch match) {
+    final json = match.toJson()..remove('reaction');
+    return _matches
+        .doc(match.id)
+        .set(json, SetOptions(mergeFields: json.keys.toList()));
+  }
 
   @override
   Future<void> addRematchVote(String id, String uid) =>

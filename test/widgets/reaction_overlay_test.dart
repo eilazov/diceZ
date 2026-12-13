@@ -129,6 +129,21 @@ void main() {
     expect(find.text('🔥'), findsNothing);
   });
 
+  testWidgets('an older reaction written back by a stale save does not '
+      'replay', (tester) async {
+    await show(tester, match());
+    await show(tester, match(reaction: r1));
+    await tester.pump(const Duration(milliseconds: 2100));
+    await show(tester, match(reaction: r2));
+    await tester.pump(const Duration(milliseconds: 2100));
+    expect(find.text('🔥'), findsNothing);
+
+    // The opponent saved a turn from a match that still carried r1.
+    await show(tester, match(reaction: r1));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('😂'), findsNothing);
+  });
+
   testWidgets('disposing mid-pop-up is clean', (tester) async {
     await show(tester, match());
     await show(tester, match(reaction: r1));
