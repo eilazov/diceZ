@@ -137,7 +137,10 @@ class _Popup extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(reaction.emoji, style: const TextStyle(fontSize: 96)),
+                      Text(
+                        reaction.emoji,
+                        style: const TextStyle(fontSize: 96),
+                      ),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,

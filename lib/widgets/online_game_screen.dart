@@ -16,6 +16,8 @@ import '../services/player_storage.dart';
 import 'dice_zee_celebration.dart';
 import 'game_controls.dart';
 import 'online_results_screen.dart';
+import 'reaction_button.dart';
+import 'reaction_overlay.dart';
 import 'score_table.dart';
 
 /// One online match. Renders whatever the shared document says; the controls
@@ -216,6 +218,12 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
       appBar: AppBar(
         title: Text('vs $opponent'),
         actions: [
+          if (match.status == OnlineMatchStatus.active)
+            ReactionButton(
+              match: match,
+              uid: widget.user.uid,
+              service: _service,
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
@@ -227,65 +235,69 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
           ),
         ],
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Column(
-            children: [
-              TurnHeader(
-                name: mine ? 'Your turn' : "${match.names[seat]}'s turn",
-                color: color,
-                rollsRemaining: game.rollsRemaining,
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-                  child: ScoreTable(
-                    cards: game.scoreCards,
-                    currentPlayer: seat,
-                    currentDice: game.dice,
-                    canCommit: canAct,
-                    onCommit: (ScoreCategory c) {
-                      if (_busy) return;
-                      AppHaptics.commit();
-                      _act(match, (g) => g.commitScore(c));
-                    },
-                    names: match.names,
+      body: ReactionOverlay(
+        match: match,
+        uid: widget.user.uid,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Column(
+              children: [
+                TurnHeader(
+                  name: mine ? 'Your turn' : "${match.names[seat]}'s turn",
+                  color: color,
+                  rollsRemaining: game.rollsRemaining,
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                    child: ScoreTable(
+                      cards: game.scoreCards,
+                      currentPlayer: seat,
+                      currentDice: game.dice,
+                      canCommit: canAct,
+                      onCommit: (ScoreCategory c) {
+                        if (_busy) return;
+                        AppHaptics.commit();
+                        _act(match, (g) => g.commitScore(c));
+                      },
+                      names: match.names,
+                    ),
                   ),
                 ),
-              ),
-              ControlDeck(
-                dice: game.dice,
-                held: game.held,
-                canHold: canAct,
-                placeholder: !game.hasRolledThisRound,
-                rollCount:
-                    game.round * 100 + seat * 10 + (3 - game.rollsRemaining),
-                seatColor: color,
-                rollsRemaining: game.rollsRemaining,
-                canRoll: canRoll,
-                awaitingCommit: mine && !canRoll && canAct,
-                onRoll: () {
-                  AppHaptics.roll();
-                  _act(match, (g) => g.roll());
-                },
-                onToggleHold: (i) {
-                  AppHaptics.hold();
-                  _act(match, (g) => g.toggleHold(i), exclusive: false);
-                },
-              ),
-            ],
-          ),
-          if (_show case final show?)
-            DiceZeeCelebration(
-              key: ValueKey(show.roll),
-              face: show.face,
-              accent: SeatPalette.color(show.seat),
-              name: show.name,
-              points: show.points,
-              onDone: () => setState(() => _show = null),
+                ControlDeck(
+                  dice: game.dice,
+                  held: game.held,
+                  canHold: canAct,
+                  placeholder: !game.hasRolledThisRound,
+                  rollCount:
+                      game.round * 100 + seat * 10 + (3 - game.rollsRemaining),
+                  seatColor: color,
+                  rollsRemaining: game.rollsRemaining,
+                  canRoll: canRoll,
+                  awaitingCommit: mine && !canRoll && canAct,
+                  onRoll: () {
+                    AppHaptics.roll();
+                    _act(match, (g) => g.roll());
+                  },
+                  onToggleHold: (i) {
+                    AppHaptics.hold();
+                    _act(match, (g) => g.toggleHold(i), exclusive: false);
+                  },
+                ),
+              ],
             ),
-        ],
+            if (_show case final show?)
+              DiceZeeCelebration(
+                key: ValueKey(show.roll),
+                face: show.face,
+                accent: SeatPalette.color(show.seat),
+                name: show.name,
+                points: show.points,
+                onDone: () => setState(() => _show = null),
+              ),
+          ],
+        ),
       ),
     );
   }

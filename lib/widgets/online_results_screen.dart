@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/online_match.dart';
 import '../services/online_match_service.dart';
+import 'reaction_button.dart';
+import 'reaction_overlay.dart';
 import 'results_screen.dart';
 
 /// End of an online match. Rematch needs both players: the first to tap waits
@@ -81,7 +83,7 @@ class _OnlineResultsScreenState extends State<OnlineResultsScreen> {
         final opponent = match.names[1 - mySeat];
         final iAsked = match.rematch.contains(widget.uid);
         final theyAsked = match.rematch.any((u) => u != widget.uid);
-        return ResultsScreen(
+        final results = ResultsScreen(
           standings: game.standings,
           winner: game.winner,
           names: match.names,
@@ -92,6 +94,32 @@ class _OnlineResultsScreenState extends State<OnlineResultsScreen> {
               : theyAsked
               ? 'Rematch · $opponent is ready'
               : 'Rematch',
+        );
+        if (match.rematchMatchId != null) return results;
+        // Reactions stay open while the rematch is being decided. The results
+        // page has no app bar, so the button floats in its top-right corner.
+        return ReactionOverlay(
+          match: match,
+          uid: widget.uid,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              results,
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: ReactionButton(
+                      match: match,
+                      uid: widget.uid,
+                      service: widget.service,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );

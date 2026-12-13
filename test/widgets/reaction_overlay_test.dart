@@ -48,7 +48,9 @@ void main() {
     await show(tester, match());
     await show(
       tester,
-      match(reaction: const Reaction(emoji: '👍', from: 'b', id: 'x')),
+      match(
+        reaction: const Reaction(emoji: '👍', from: 'b', id: 'x'),
+      ),
     );
     await tester.pump(const Duration(milliseconds: 100));
 
