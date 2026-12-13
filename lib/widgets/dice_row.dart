@@ -97,12 +97,29 @@ class _DiceRowState extends State<DiceRow> with SingleTickerProviderStateMixin {
     final scheme = Theme.of(context).colorScheme;
     final accent = widget.seatColor ?? scheme.primary;
 
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          _buildRow(accent, _fittedDieSize(constraints.maxWidth)),
+    );
+  }
+
+  /// Horizontal gap on each side of a die.
+  static const double _gap = 5;
+
+  /// [DiceRow.dieSize], shrunk so all the dice and their gaps fit [maxWidth].
+  double _fittedDieSize(double maxWidth) {
+    if (!maxWidth.isFinite) return widget.dieSize;
+    final perDie = maxWidth / widget.dice.length - 2 * _gap;
+    return math.max(0, math.min(widget.dieSize, perDie));
+  }
+
+  Widget _buildRow(Color accent, double dieSize) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         for (var i = 0; i < widget.dice.length; i++)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5),
+            padding: const EdgeInsets.symmetric(horizontal: _gap),
             child: GestureDetector(
               key: ValueKey('die_$i'),
               behavior: HitTestBehavior.opaque,
@@ -118,7 +135,7 @@ class _DiceRowState extends State<DiceRow> with SingleTickerProviderStateMixin {
                     held: held,
                     placeholder: widget.placeholder,
                     accent: accent,
-                    size: widget.dieSize,
+                    size: dieSize,
                   );
                 },
               ),

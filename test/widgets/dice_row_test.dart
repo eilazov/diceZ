@@ -99,4 +99,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PipFace), findsNWidgets(5));
   });
+
+  testWidgets('the dice shrink to fit a 320 px wide screen', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final tapped = <int>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: DiceRow(
+              dice: const [1, 2, 3, 4, 5],
+              held: const [false, false, false, false, false],
+              canHold: true,
+              rollCount: 1,
+              onToggleHold: tapped.add,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    for (var i = 0; i < 5; i++) {
+      final die = find.byKey(ValueKey('die_$i'));
+      final rect = tester.getRect(die);
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(320));
+      await tester.tap(die);
+    }
+    expect(tapped, [0, 1, 2, 3, 4]);
+  });
 }
