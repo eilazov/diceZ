@@ -252,6 +252,24 @@ void main() {
     expect(history.single.mode, GameMode.extended);
   });
 
+  testWidgets('Roll is locked while the dice are still tumbling', (
+    tester,
+  ) async {
+    await tester.pumpWidget(subject());
+    FilledButton roll() => tester.widget<FilledButton>(rollButton);
+
+    await tester.tap(rollButton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(roll().onPressed, isNull);
+    await tester.tap(rollButton, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('2 rolls left'), findsOneWidget);
+    expect(roll().onPressed, isNotNull);
+  });
+
   group('Dice Zee celebration', () {
     Widget rigged(Random random) => MaterialApp(
       home: GameScreen(
@@ -282,10 +300,11 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(rigged(ConstantRandom(6)));
 
-      // Roll 2 lands while roll 1's show is still playing; roll 3 lands after
-      // everything has finished.
+      // Roll 2 lands (once roll 1's dice have settled) while roll 1's show
+      // is still playing; roll 3 lands after everything has finished.
       await tester.tap(rollButton);
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 800));
       await tester.tap(rollButton);
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(DiceZeeCelebration), findsOneWidget);
