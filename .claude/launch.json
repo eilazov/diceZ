@@ -2,6 +2,18 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "dice-zee-online-demo",
+      "runtimeExecutable": "C:/devtools/flutter/bin/flutter.bat",
+      "runtimeArgs": ["run", "-d", "web-server", "--web-port", "8091", "--web-hostname", "localhost", "-t", "lib/demo/online_demo_main.dart"],
+      "port": 8091
+    },
+    {
+      "name": "dice-zee-flutter-web",
+      "runtimeExecutable": "C:/devtools/flutter/bin/flutter.bat",
+      "runtimeArgs": ["run", "-d", "web-server", "--web-port", "8090", "--web-hostname", "localhost"],
+      "port": 8090
+    },
+    {
       "name": "dice-zee-web",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8087", "--bind", "0.0.0.0", "--directory", "build/web"],
