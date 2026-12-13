@@ -85,6 +85,25 @@ void main() {
     expect(game.hasRolledThisRound, isTrue);
   });
 
+  testWidgets('Roll is locked while the dice are still tumbling', (
+    tester,
+  ) async {
+    await pump(tester, adaUser);
+    FilledButton roll() =>
+        tester.widget<FilledButton>(find.byKey(const ValueKey('roll_button')));
+
+    await tester.tap(find.byKey(const ValueKey('roll_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(roll().onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('roll_button')));
+    await tester.pumpAndSettle();
+
+    expect((await store.get(id))!.game().rollsRemaining, 2);
+    expect(roll().onPressed, isNotNull);
+  });
+
   testWidgets("on the opponent's turn the controls are disabled", (
     tester,
   ) async {

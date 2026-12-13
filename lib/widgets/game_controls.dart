@@ -81,7 +81,10 @@ class RollsPips extends StatelessWidget {
 }
 
 /// Pinned bottom deck: the five dice plus the Roll button, in the thumb zone.
-class ControlDeck extends StatelessWidget {
+///
+/// Roll stays disabled while the dice are tumbling: from the moment a new
+/// [rollCount] arrives until the dice settle.
+class ControlDeck extends StatefulWidget {
   const ControlDeck({
     super.key,
     required this.dice,
@@ -110,13 +113,31 @@ class ControlDeck extends StatelessWidget {
   final ValueChanged<int> onToggleHold;
 
   @override
+  State<ControlDeck> createState() => _ControlDeckState();
+}
+
+class _ControlDeckState extends State<ControlDeck> {
+  bool _tumbling = false;
+
+  @override
+  void didUpdateWidget(covariant ControlDeck oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.rollCount != oldWidget.rollCount) _tumbling = true;
+  }
+
+  void _settled() {
+    if (_tumbling && mounted) setState(() => _tumbling = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final canRoll = widget.canRoll && !_tumbling;
 
     // The count shows on the opponent's (disabled) button too.
-    final String label = awaitingCommit
+    final String label = widget.awaitingCommit
         ? 'Tap a category to score'
-        : 'Roll · $rollsRemaining left';
+        : 'Roll · ${widget.rollsRemaining} left';
 
     return Container(
       decoration: BoxDecoration(
@@ -137,25 +158,26 @@ class ControlDeck extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               DiceRow(
-                dice: dice,
-                held: held,
-                canHold: canHold,
-                placeholder: placeholder,
-                rollCount: rollCount,
-                seatColor: seatColor,
-                onToggleHold: onToggleHold,
+                dice: widget.dice,
+                held: widget.held,
+                canHold: widget.canHold,
+                placeholder: widget.placeholder,
+                rollCount: widget.rollCount,
+                seatColor: widget.seatColor,
+                onToggleHold: widget.onToggleHold,
+                onSettled: _settled,
               ),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
                   key: const ValueKey('roll_button'),
-                  onPressed: canRoll ? onRoll : null,
+                  onPressed: canRoll ? widget.onRoll : null,
                   icon: const Icon(Icons.casino),
                   label: Text(label),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
-                    backgroundColor: canRoll ? seatColor : null,
+                    backgroundColor: canRoll ? widget.seatColor : null,
                     foregroundColor: canRoll ? Colors.white : null,
                   ),
                 ),

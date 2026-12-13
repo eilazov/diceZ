@@ -17,6 +17,7 @@ class DiceRow extends StatefulWidget {
     required this.canHold,
     required this.rollCount,
     required this.onToggleHold,
+    this.onSettled,
     this.seatColor,
     this.placeholder = false,
     this.dieSize = 58,
@@ -27,6 +28,9 @@ class DiceRow extends StatefulWidget {
   final bool canHold;
   final int rollCount;
   final ValueChanged<int> onToggleHold;
+
+  /// Called when a roll's tumble finishes and every die is at rest.
+  final VoidCallback? onSettled;
 
   /// Identity colour of the active seat; tints held dice. Falls back to the
   /// theme's primary when null.
@@ -47,7 +51,11 @@ class _DiceRowState extends State<DiceRow> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 720),
     value: 1, // start at rest — only a roll starts the animation
-  );
+  )..addStatusListener(_onStatus);
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) widget.onSettled?.call();
+  }
 
   final math.Random _rng = math.Random();
   late List<List<int>> _reels = _freshReels();
