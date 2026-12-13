@@ -49,6 +49,7 @@ lib/
                        one column per player; active column previews + commits.
                        Owns categoryLabel() (full) + categoryShortLabel().
     statistics_screen.dart  FutureBuilder over history -> Statistics table.
+  demo/                  dev-only two-phone online demo + InMemoryOnlineMatchStore.
   main.dart              DiceZeeApp: light/dark seeded themes -> MainMenuScreen.
 test/
   score_card_test.dart      every scoring function + ScoreCard instance behavior.
@@ -84,6 +85,27 @@ creates the new active match (seats swapped) and links it via `rematchMatchId`, 
 both screens move into it (`OnlineResultsScreen`). Design:
 `docs/superpowers/specs/2026-10-28-online-friend-games-design.md`. Rules in
 `firestore.rules` must be republished by hand.
+
+### Emoji reactions
+
+In an online match (and on its results screen until the rematch starts) the
+app-bar 😊 button sends one of 8 fixed emojis (`Reaction.emojis`) to the
+opponent. Only the latest one is kept, as `liveMatches/{id}.reaction`
+(`{emoji, from, id}`, written with a field-level update by
+`OnlineMatchService.sendReaction`); `ReactionOverlay` shows each new `id` once
+for 2 s and ignores the one already there when the screen opens. No history,
+no push, no rules change. `ReactionButton` rests 2 s after each send. Design:
+`docs/superpowers/specs/2026-12-13-online-emoji-reactions-design.md`.
+
+### Two-phone demo (no Firebase)
+
+`lib/demo/` holds a dev-only page that shows Ada's and Bob's phones side by
+side playing one online match over `InMemoryOnlineMatchStore` (the same store
+the tests use). Nothing in the app links to it:
+
+```bash
+flutter run -d web-server --web-port 8091 -t lib/demo/online_demo_main.dart
+```
 
 ### Testing online games locally (Firebase emulators)
 

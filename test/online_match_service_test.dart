@@ -8,7 +8,7 @@ import 'package:dice_zee/models/online_match.dart';
 import 'package:dice_zee/models/score_card.dart';
 import 'package:dice_zee/services/online_match_service.dart';
 
-import 'support/in_memory_online_match_store.dart';
+import 'package:dice_zee/demo/in_memory_online_match_store.dart';
 
 const ada = FriendProfile(uid: 'a', name: 'Ada', code: 'AAAAAA');
 const bob = FriendProfile(uid: 'b', name: 'Bob', code: 'BBBBBB');
@@ -183,6 +183,71 @@ void main() {
 
       expect(again, isNull);
       expect(store.matches.length, 2);
+    });
+  });
+
+  group('sendReaction', () {
+    test('stores the reaction on the match', () async {
+      final m = await active();
+      final sent = await service.sendReaction(m, 'a', '🎉');
+      final stored = (await store.get(m.id))!.reaction!;
+      expect(stored.emoji, '🎉');
+      expect(stored.from, 'a');
+      expect(stored.id, sent.id);
+    });
+
+    test('does not touch the game state', () async {
+      final m = await active();
+      final before = (await store.get(m.id))!.state;
+      await service.sendReaction(m, 'b', '😂');
+      expect((await store.get(m.id))!.state, before);
+    });
+
+    test('each send gets a fresh id', () async {
+      final m = await active();
+      final first = await service.sendReaction(m, 'a', '🎉');
+      final second = await service.sendReaction(m, 'a', '🎉');
+      expect(second.id, isNot(first.id));
+    });
+
+    test('rejects an emoji outside the set', () async {
+      final m = await active();
+      expect(() => service.sendReaction(m, 'a', '💩'), throwsArgumentError);
+    });
+
+    test('rejects a non-player', () async {
+      final m = await active();
+      expect(() => service.sendReaction(m, 'z', '🎉'), throwsStateError);
+    });
+
+    test('rejects a pending match', () async {
+      final m = await service.challenge(ada, bob, GameMode.standard);
+      expect(() => service.sendReaction(m, 'a', '🎉'), throwsStateError);
+    });
+
+    test(
+      'saving a turn from a stale match keeps the newest reaction',
+      () async {
+        final m = await active();
+        await service.sendReaction(m, 'b', '👍');
+        final stale = (await store.get(m.id))!; // still carries 👍
+        final newest = await service.sendReaction(stale, 'b', '🔥');
+
+        await service.saveTurn(stale, 'a', stale.game()..roll());
+
+        final saved = (await store.get(m.id))!;
+        expect(saved.reaction, newest);
+        expect(saved.game().rollsRemaining, 2);
+      },
+    );
+
+    test('works on a finished match', () async {
+      final finished = (await active()).copyWith(
+        status: OnlineMatchStatus.finished,
+      );
+      await store.update(finished);
+      await service.sendReaction(finished, 'b', '👍');
+      expect((await store.get(finished.id))!.reaction?.emoji, '👍');
     });
   });
 }

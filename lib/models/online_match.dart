@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'dice_game.dart';
 import 'game_mode.dart';
+import 'reaction.dart';
 
 enum OnlineMatchStatus { pending, active, finished }
 
@@ -19,6 +20,7 @@ class OnlineMatch {
     this.finishedAt,
     this.rematch = const [],
     this.rematchMatchId,
+    this.reaction,
   });
 
   final String id;
@@ -38,6 +40,9 @@ class OnlineMatch {
   /// The match started once both asked; null until then.
   final String? rematchMatchId;
 
+  /// The latest emoji sent in this match; null if none yet.
+  final Reaction? reaction;
+
   int? seatOf(String uid) {
     final seat = players.indexOf(uid);
     return seat < 0 ? null : seat;
@@ -55,6 +60,7 @@ class OnlineMatch {
     DateTime? finishedAt,
     List<String>? rematch,
     String? rematchMatchId,
+    Reaction? reaction,
   }) => OnlineMatch(
     id: id ?? this.id,
     players: players,
@@ -66,6 +72,7 @@ class OnlineMatch {
     finishedAt: finishedAt ?? this.finishedAt,
     rematch: rematch ?? this.rematch,
     rematchMatchId: rematchMatchId ?? this.rematchMatchId,
+    reaction: reaction ?? this.reaction,
   );
 
   Map<String, dynamic> toJson() => {
@@ -78,6 +85,7 @@ class OnlineMatch {
     if (finishedAt != null) 'finishedAt': finishedAt!.millisecondsSinceEpoch,
     if (rematch.isNotEmpty) 'rematch': rematch,
     if (rematchMatchId != null) 'rematchMatchId': rematchMatchId,
+    if (reaction != null) 'reaction': reaction!.toJson(),
   };
 
   factory OnlineMatch.fromJson(String id, Map<String, dynamic> json) =>
@@ -98,5 +106,6 @@ class OnlineMatch {
               ),
         rematch: List<String>.from(json['rematch'] as List? ?? const []),
         rematchMatchId: json['rematchMatchId'] as String?,
+        reaction: Reaction.tryParse(json['reaction']),
       );
 }

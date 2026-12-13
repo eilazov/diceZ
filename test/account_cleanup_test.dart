@@ -10,7 +10,7 @@ import 'package:dice_zee/services/friend_service.dart';
 import 'package:dice_zee/services/online_match_service.dart';
 
 import 'support/in_memory_friend_store.dart';
-import 'support/in_memory_online_match_store.dart';
+import 'package:dice_zee/demo/in_memory_online_match_store.dart';
 
 class _Cloud implements CloudStore {
   bool deleted = false;

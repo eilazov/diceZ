@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/online_match.dart';
+import '../models/reaction.dart';
 import 'online_match_store.dart';
 
 /// Firestore layout: liveMatches/{id}, one document per match (see
@@ -48,9 +49,15 @@ class FirestoreOnlineMatchStore implements OnlineMatchStore {
         ],
       );
 
+  /// Replaces every match field except `reaction`, which only [setReaction]
+  /// writes: a turn saved from a stale copy must not undo a newer reaction.
   @override
-  Future<void> update(OnlineMatch match) =>
-      _matches.doc(match.id).set(match.toJson());
+  Future<void> update(OnlineMatch match) {
+    final json = match.toJson()..remove('reaction');
+    return _matches
+        .doc(match.id)
+        .set(json, SetOptions(mergeFields: json.keys.toList()));
+  }
 
   @override
   Future<void> addRematchVote(String id, String uid) =>
@@ -61,6 +68,10 @@ class FirestoreOnlineMatchStore implements OnlineMatchStore {
   @override
   Future<void> setRematchMatch(String id, String newMatchId) =>
       _matches.doc(id).update({'rematchMatchId': newMatchId});
+
+  @override
+  Future<void> setReaction(String id, Reaction reaction) =>
+      _matches.doc(id).update({'reaction': reaction.toJson()});
 
   @override
   Future<void> delete(String id) => _matches.doc(id).delete();

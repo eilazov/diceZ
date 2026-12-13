@@ -16,7 +16,8 @@ import 'package:dice_zee/widgets/dice_zee_celebration.dart';
 import 'package:dice_zee/widgets/online_game_screen.dart';
 
 import '../support/constant_random.dart';
-import '../support/in_memory_online_match_store.dart';
+
+import 'package:dice_zee/demo/in_memory_online_match_store.dart';
 
 const ada = FriendProfile(uid: 'a', name: 'Ada', code: 'AAAAAA');
 const bob = FriendProfile(uid: 'b', name: 'Bob', code: 'BBBBBB');
@@ -314,6 +315,84 @@ void main() {
 
     store.gate!.complete();
     await tester.pumpAndSettle();
+  });
+
+  group('reactions', () {
+    final theirs = find.byKey(const ValueKey('reaction_popup_theirs'));
+    final mine = find.byKey(const ValueKey('reaction_popup_mine'));
+
+    testWidgets("Bob sees Ada's reaction live", (tester) async {
+      await pump(tester, bobUser);
+
+      await service.sendReaction((await store.get(id))!, 'a', '🎉');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(theirs, findsOneWidget);
+      expect(find.text('🎉'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets("Ada's own send shows her the confirmation", (tester) async {
+      await pump(tester, adaUser);
+
+      await tester.tap(find.byKey(const ValueKey('reaction_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('reaction_🎉')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(mine, findsOneWidget);
+      expect(theirs, findsNothing);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('a reaction already on the match at open is not shown', (
+      tester,
+    ) async {
+      await service.sendReaction((await store.get(id))!, 'a', '🎉');
+      await pump(tester, bobUser);
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('🎉'), findsNothing);
+    });
+
+    testWidgets('saving a turn does not replay the reaction', (tester) async {
+      await pump(tester, bobUser);
+      await service.sendReaction((await store.get(id))!, 'a', '🎉');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2100));
+      expect(theirs, findsNothing);
+
+      // saveTurn writes the whole match back, reaction included.
+      await adaRolls(Random(2));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(theirs, findsNothing);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('the results screen offers reactions too', (tester) async {
+      var m = (await store.get(id))!;
+      final game = m.game(random: Random(1));
+      final cats = GameMode.standard.categories;
+      for (var i = 0; i < cats.length * 2; i++) {
+        game.roll();
+        final mover = game.currentPlayer == 0 ? 'a' : 'b';
+        game.commitScore(cats[i ~/ 2]);
+        m = await service.saveTurn(m, mover, game);
+      }
+      await pump(tester, adaUser);
+      expect(find.byKey(const ValueKey('rematch_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('reaction_button')), findsOneWidget);
+
+      await service.sendReaction((await store.get(id))!, 'b', '😮');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(theirs, findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+    });
   });
 
   testWidgets("the opponent's rolls left are counted on the Roll button", (

@@ -1,4 +1,5 @@
 import '../models/online_match.dart';
+import '../models/reaction.dart';
 
 /// Remote storage for [OnlineMatch]es. Plain interface so the service can be
 /// tested without Firebase.
@@ -22,5 +23,10 @@ abstract class OnlineMatchStore {
 
   /// Records the match started for a rematch.
   Future<void> setRematchMatch(String id, String newMatchId);
+
+  /// Replaces the match's latest reaction. A field-level write, so it never
+  /// touches the game state.
+  Future<void> setReaction(String id, Reaction reaction);
+
   Future<void> delete(String id);
 }
